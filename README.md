@@ -1,11 +1,10 @@
 # Auzbright
 
-The Auzbright website and its backend, in one repository.
+The Auzbright website. The staff CRM and CMS (Laravel) lives in its own repository: [devriazul/auzbright-crm](https://github.com/devriazul/auzbright-crm).
 
 | Folder | What it is |
 | --- | --- |
 | [`frontend/`](frontend/) | The website: Next.js 16, exported as static HTML. See [`frontend/README.md`](frontend/README.md) for everything about it. |
-| [`backend/`](backend/) | The staff CRM and CMS: Laravel 13 and Filament 5, including e-signature (Documents). A UI preview with sample data so far. See [`backend/README.md`](backend/README.md). |
 
 ## Run the website
 
@@ -19,7 +18,10 @@ Deploy the GitHub Pages preview from the same folder with `npm run deploy:previe
 
 ## Run the CRM preview
 
+The CRM is in [auzbright-crm](https://github.com/devriazul/auzbright-crm). Clone it into `backend/` (ignored by this repository), then:
+
 ```sh
+git clone https://github.com/devriazul/auzbright-crm.git backend
 cd backend
 composer setup
 php artisan db:seed

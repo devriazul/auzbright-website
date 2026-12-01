@@ -4,7 +4,7 @@ The homepage for [Auzbright](https://auzbright.com.au/), an accredited provider 
 
 It is a [Next.js](https://nextjs.org/) app (App Router, TypeScript) that builds to a plain static site, so it can be hosted anywhere without a Node server. It is intended to replace the current WordPress and Elementor homepage. A Laravel backend is planned for later (form handling, blog and CMS); the Next.js frontend will call it as an API.
 
-This app is the `frontend/` folder of the Auzbright repository; the backend will live in `../backend/`. Run every command in this README from `frontend/`.
+This app is the `frontend/` folder of the Auzbright repository; the Laravel backend is in its own repository, [auzbright-crm](https://github.com/devriazul/auzbright-crm). Run every command in this README from `frontend/`.
 
 > **Status: pre-launch.** The enquiry form is not connected yet, so submissions are not sent anywhere. See [Pre-launch status](#pre-launch-status).
 
