@@ -452,7 +452,7 @@ Measured in headless Chrome:
 | Laptop 1366×768 | 460 → 290ms | 934 → 606 KB | Below → above fold |
 | Desktop 1440×900 | 404 → 296ms | 934 → 606 KB | Below → above fold |
 
-If you replace a hero photo, regenerate all its sizes and keep the `srcset` widths accurate. The category slides use `hero-aircon-*`, `hero-ev-*`, `hero-led-475` and `hero-water-*`, made from images on auzbright.com.au. The LED and air con photos are only available at about 475–600px, so they may look soft on large high-density screens.
+If you replace a hero photo, regenerate all its sizes and keep the `srcset` widths accurate. The seven homepage slides use `hero-slide-<name>-480/800/1200.webp` (square 1200px photos, one per slide headline). Other pages still use the older `hero-family-*` and `hero-heat-pump-installer-*` photos.
 
 The canonical URL, `og:url` and `og:image` point to the production domain. Update them if the production URL or hero image changes.
 

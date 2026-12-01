@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: "Smarter Home Upgrades. Lower Energy Bills. | Auzbright",
     description:
       "Energy-efficient upgrades for VIC & NSW homes and businesses, with a free eligibility check for government incentives.",
-    images: "/assets/images/hero-family.webp",
+    images: "/assets/images/hero-slide-home-1200.webp",
     url: "/",
   },
 };
@@ -21,10 +21,10 @@ import SiteShell from "@/components/SiteShell";
 import EligibilityCta from "@/components/EligibilityCta";
 
 export default function Page() {
-  preload(`${BASE}/assets/images/hero-family.webp`, {
+  preload(`${BASE}/assets/images/hero-slide-home-1200.webp`, {
     as: "image",
     fetchPriority: "high",
-    imageSrcSet: `${BASE}/assets/images/hero-family-480.webp 480w, ${BASE}/assets/images/hero-family-800.webp 800w, ${BASE}/assets/images/hero-family.webp 1024w`,
+    imageSrcSet: `${BASE}/assets/images/hero-slide-home-480.webp 480w, ${BASE}/assets/images/hero-slide-home-800.webp 800w, ${BASE}/assets/images/hero-slide-home-1200.webp 1200w`,
     imageSizes: "(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px",
   });
   return (
@@ -73,12 +73,12 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       fetchPriority="high"
-                      src={`${BASE}/assets/images/hero-family.webp`}
-                      srcSet={`${BASE}/assets/images/hero-family-480.webp 480w, ${BASE}/assets/images/hero-family-800.webp 800w, ${BASE}/assets/images/hero-family.webp 1024w`}
+                      src={`${BASE}/assets/images/hero-slide-home-1200.webp`}
+                      srcSet={`${BASE}/assets/images/hero-slide-home-480.webp 480w, ${BASE}/assets/images/hero-slide-home-800.webp 800w, ${BASE}/assets/images/hero-slide-home-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
-                      width="1024"
-                      height="1280"
-                      alt="A family relaxing in a bright Australian living room with a split system air conditioner on the wall"
+                      width="1200"
+                      height="1200"
+                      alt="A modern two-storey Australian home at dusk with rooftop solar panels, a split system outdoor unit, a battery and a heat pump hot water system"
                     />
                     <div className="slide-chip">
                       <span style={{ fontWeight: "700", fontSize: "16px" }}>Free eligibility check</span>
@@ -129,13 +129,13 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                      data-src={`${BASE}/assets/images/hero-heat-pump-installer-1200.webp`}
-                      data-srcset={`${BASE}/assets/images/hero-heat-pump-installer-480.webp 480w, ${BASE}/assets/images/hero-heat-pump-installer-800.webp 800w, ${BASE}/assets/images/hero-heat-pump-installer-1200.webp 1200w`}
+                      data-src={`${BASE}/assets/images/hero-slide-hot-water-1200.webp`}
+                      data-srcset={`${BASE}/assets/images/hero-slide-hot-water-480.webp 480w, ${BASE}/assets/images/hero-slide-hot-water-800.webp 800w, ${BASE}/assets/images/hero-slide-hot-water-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
                       width="1200"
-                      height="900"
+                      height="1200"
                       decoding="async"
-                      alt="An installer fitting a heat pump hot water unit beside a home while the homeowner watches"
+                      alt="A licensed installer connecting a heat pump hot water system beside a brick home"
                     />
                     <div className="slide-chip">
                       <span style={{ fontWeight: "700", fontSize: "16px" }}>60–75% less energy</span>
@@ -186,13 +186,13 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                      data-src={`${BASE}/assets/images/hero-aircon-600.webp`}
-                      data-srcset={`${BASE}/assets/images/hero-aircon-480.webp 480w, ${BASE}/assets/images/hero-aircon-600.webp 600w`}
+                      data-src={`${BASE}/assets/images/hero-slide-air-con-1200.webp`}
+                      data-srcset={`${BASE}/assets/images/hero-slide-air-con-480.webp 480w, ${BASE}/assets/images/hero-slide-air-con-800.webp 800w, ${BASE}/assets/images/hero-slide-air-con-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
-                      width="600"
-                      height="650"
+                      width="1200"
+                      height="1200"
                       decoding="async"
-                      alt="A couple choosing between wall-mounted split system air conditioners"
+                      alt="A family reading together on the couch, cooled by a wall-mounted split system air conditioner"
                     />
                     <div className="slide-chip">
                       <span style={{ fontWeight: "700", fontSize: "16px" }}>About a third of the running cost</span>
@@ -243,13 +243,13 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                      data-src={`${BASE}/assets/images/hero-solar-home-1200.webp`}
-                      data-srcset={`${BASE}/assets/images/hero-solar-home-480.webp 480w, ${BASE}/assets/images/hero-solar-home-800.webp 800w, ${BASE}/assets/images/hero-solar-home-1200.webp 1200w`}
+                      data-src={`${BASE}/assets/images/hero-slide-solar-battery-1200.webp`}
+                      data-srcset={`${BASE}/assets/images/hero-slide-solar-battery-480.webp 480w, ${BASE}/assets/images/hero-slide-solar-battery-800.webp 800w, ${BASE}/assets/images/hero-slide-solar-battery-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
                       width="1200"
-                      height="675"
+                      height="1200"
                       decoding="async"
-                      alt="A single-storey Australian brick home with black solar panels on the roof under a clear blue sky"
+                      alt="A brick home at dusk with solar panels on the roof and a home battery on the wall while a family relaxes inside"
                     />
                     <div className="slide-chip">
                       <span style={{ fontWeight: "700", fontSize: "16px" }}>Brands we install</span>
@@ -300,13 +300,13 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                      data-src={`${BASE}/assets/images/hero-ev-800.webp`}
-                      data-srcset={`${BASE}/assets/images/hero-ev-480.webp 480w, ${BASE}/assets/images/hero-ev-800.webp 800w`}
+                      data-src={`${BASE}/assets/images/hero-slide-ev-charger-1200.webp`}
+                      data-srcset={`${BASE}/assets/images/hero-slide-ev-charger-480.webp 480w, ${BASE}/assets/images/hero-slide-ev-charger-800.webp 800w, ${BASE}/assets/images/hero-slide-ev-charger-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
-                      width="800"
+                      width="1200"
                       height="1200"
                       decoding="async"
-                      alt="A wall-mounted EV charger plugged into an electric car on a home driveway"
+                      alt="An electric car charging from a home EV charger in the driveway of a home with rooftop solar"
                       style={{ objectPosition: "50% 38%" }}
                     />
                     <div className="slide-chip">
@@ -357,13 +357,13 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                      data-src={`${BASE}/assets/images/hero-led-475.webp`}
-                      data-srcset={`${BASE}/assets/images/hero-led-475.webp 475w`}
+                      data-src={`${BASE}/assets/images/hero-slide-lighting-1200.webp`}
+                      data-srcset={`${BASE}/assets/images/hero-slide-lighting-480.webp 480w, ${BASE}/assets/images/hero-slide-lighting-800.webp 800w, ${BASE}/assets/images/hero-slide-lighting-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
-                      width="475"
-                      height="590"
+                      width="1200"
+                      height="1200"
                       decoding="async"
-                      alt="A modern room lit by energy-efficient lighting"
+                      alt="An open-plan kitchen and dining room lit by energy-efficient LED downlights and strip lighting"
                     />
                     <div className="slide-chip">
                       <span style={{ fontWeight: "700", fontSize: "16px" }}>Installed by A-grade electricians</span>
@@ -414,13 +414,13 @@ export default function Page() {
                   <div className="slide-img">
                     <img
                       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                      data-src={`${BASE}/assets/images/hero-water-700.webp`}
-                      data-srcset={`${BASE}/assets/images/hero-water-480.webp 480w, ${BASE}/assets/images/hero-water-700.webp 700w`}
+                      data-src={`${BASE}/assets/images/hero-slide-water-filter-1200.webp`}
+                      data-srcset={`${BASE}/assets/images/hero-slide-water-filter-480.webp 480w, ${BASE}/assets/images/hero-slide-water-filter-800.webp 800w, ${BASE}/assets/images/hero-slide-water-filter-1200.webp 1200w`}
                       sizes="(max-width: 620px) calc(100vw - 40px), (max-width: 1100px) calc(100vw - 80px), 620px"
-                      width="700"
-                      height="467"
+                      width="1200"
+                      height="1200"
                       decoding="async"
-                      alt="A whole-home water filtration system mounted on an outside wall"
+                      alt="A woman filling a glass at the kitchen tap beside a whole-home water filtration unit"
                     />
                     <div className="slide-chip">
                       <span style={{ fontWeight: "700", fontSize: "16px" }}>Whole-home or under-sink</span>
