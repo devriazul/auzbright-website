@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { link } from "@/lib/site";
+import { LEAD_ENDPOINT, sendLead } from "@/lib/lead";
 
 /**
  * Guided chat assistant shown in the floating chat panel. DEMO: it follows a fixed script
@@ -9,8 +10,6 @@ import { link } from "@/lib/site";
  * leads in this browser only. See "Chat assistant" in the README for how to connect it.
  */
 
-/** Set NEXT_PUBLIC_CHAT_LEAD_ENDPOINT to POST each finished lead as JSON. Empty: nothing is sent. */
-const LEAD_ENDPOINT = process.env.NEXT_PUBLIC_CHAT_LEAD_ENDPOINT || "";
 const STORE_KEY = "auzbright-chat-leads";
 
 /** Sample records so the "existing customer" path can be shown. Replace with a real lookup. */
@@ -80,7 +79,12 @@ function saveLead(lead: Lead) {
     /* private mode or storage full: the demo still works */
   }
   if (LEAD_ENDPOINT) {
-    fetch(LEAD_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) }).catch(() => {});
+    const message = [
+      `Customer: ${lead.customerType}`,
+      lead.state ? `State: ${lead.state}` : "",
+      lead.request ? `Request: ${lead.request}` : "",
+    ].filter(Boolean).join("\n");
+    sendLead({ source: "Chat assistant", name: lead.name, phone: lead.phone, postcode: lead.postcode, product: lead.product, message }).catch(() => {});
   }
 }
 

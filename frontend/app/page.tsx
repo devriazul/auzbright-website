@@ -1567,6 +1567,7 @@ export default function Page() {
                     <label htmlFor="pc">Postcode</label>{" "}
                     <input
                       id="pc"
+                      data-postcode=""
                       type="text"
                       inputMode="numeric"
                       autoComplete="postal-code"

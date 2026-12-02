@@ -212,6 +212,8 @@ export default function SiteFooter({ current }: { current?: string }) {
             }}
           >
             <span>© 2026 Auzbright Pty Ltd</span>
+            {/* Required by the G-NAF licence: the postcode suggestions' suburb list comes from it */}
+            <span style={{ fontSize: "12px" }}>Suburb data: G-NAF © Geoscape Australia, CC BY 4.0</span>
             <span className="legal-row" style={{ display: "flex", gap: "20px" }}>
               <a href={`${BASE}/privacy-policy/`}>Privacy Policy</a>
             </span>

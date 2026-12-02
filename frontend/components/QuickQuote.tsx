@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LEAD_ENDPOINT, sendLead } from "@/lib/lead";
 
 /**
  * Quick quote pop-up. One dialog per page, opened by any element with a `data-quote` attribute:
  *   <button data-quote="sungrow-battery" data-quote-label="Sungrow Battery">Get a quote</button>
  * `data-quote` is a product slug (or any text); the product is preselected in the form.
  *
- * Set NEXT_PUBLIC_QUOTE_ENDPOINT to POST each request as JSON. While it is empty the pop-up runs
- * as a DEMO: requests are kept in this browser only and the dialog shows a "Demo" tag.
+ * Requests are sent with sendLead (lib/lead.ts). While NEXT_PUBLIC_LEAD_ENDPOINT is empty the pop-up
+ * runs as a DEMO: requests are kept in this browser only and the dialog shows a "Demo" tag.
  */
-const ENDPOINT = process.env.NEXT_PUBLIC_QUOTE_ENDPOINT || "";
 const STORE_KEY = "auzbright-quote-requests";
 
 export interface QuoteOption {
@@ -98,7 +98,7 @@ export default function QuickQuote({ products }: { products: QuoteOption[] }) {
       createdAt: new Date().toISOString(),
       source: "Quick quote",
     };
-    if (!ENDPOINT) {
+    if (!LEAD_ENDPOINT) {
       // Demo: nothing is sent. Keep a copy in this browser so the flow can be shown.
       try {
         const all = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
@@ -111,8 +111,8 @@ export default function QuickQuote({ products }: { products: QuoteOption[] }) {
     }
     setStatus("sending");
     try {
-      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const suburb = document.getElementById("qq-postcode")?.dataset.suburb; // set by the postcode suggestions in main.js
+      await sendLead({ source: "Quick quote", name: request.name, phone: request.phone, postcode, suburb, product: request.product });
       setStatus("done");
     } catch {
       setStatus("failed");
@@ -139,7 +139,7 @@ export default function QuickQuote({ products }: { products: QuoteOption[] }) {
             <p className="cp-k">
               <span className="cp-dot" aria-hidden="true" />
               Free, no obligation
-              {!ENDPOINT && <span className="ca-demo">Demo</span>}
+              {!LEAD_ENDPOINT && <span className="ca-demo">Demo</span>}
             </p>
             <h2 id="qq-h">{status === "done" ? "Request received" : "Get a quick quote"}</h2>
           </div>
@@ -214,6 +214,7 @@ export default function QuickQuote({ products }: { products: QuoteOption[] }) {
                 </label>
                 <input
                   id="qq-postcode"
+                  data-postcode=""
                   type="text"
                   inputMode="numeric"
                   autoComplete="postal-code"

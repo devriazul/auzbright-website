@@ -1,0 +1,11 @@
+# Cloudflare Worker that passes website leads on to Zoho CRM. See README.md.
+name = "auzbright-lead-relay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Sites allowed to send leads (comma-separated, no trailing slash)
+ALLOWED_ORIGINS = "https://auzbright.com.au,https://www.auzbright.com.au,https://devriazul.github.io,http://localhost:3000"
+
+# Secret, set with: npx wrangler secret put ZOHO_LEAD_URL
+# The REST API (API key) URL of the Zoho CRM function "Website Lead - Contact Form".

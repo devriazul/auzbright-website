@@ -5,6 +5,7 @@ The Auzbright website. The staff CRM and CMS (Laravel) lives in its own reposito
 | Folder | What it is |
 | --- | --- |
 | [`frontend/`](frontend/) | The website: Next.js 16, exported as static HTML. See [`frontend/README.md`](frontend/README.md) for everything about it. |
+| [`lead-relay/`](lead-relay/) | A small Cloudflare Worker that passes the website's form leads to Zoho CRM until our own CRM is live. See [`lead-relay/README.md`](lead-relay/README.md). |
 
 ## Run the website
 

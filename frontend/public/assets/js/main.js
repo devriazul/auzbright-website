@@ -3,16 +3,16 @@
   'use strict';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  // Site root (handles the GitHub Pages sub-folder): this script lives at <root>/assets/js/main.js
+  var SITE_BASE = ((document.currentScript && document.currentScript.src) || '').replace(/\/assets\/js\/main\.js.*$/, '').replace(/^https?:\/\/[^/]+/, '');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Form endpoint ----------
-     Set this to your CRM / form handler URL (it receives a JSON POST).
-     While it is empty, enquiries are NOT sent anywhere. */
-  var FORM_ENDPOINT = '';
-
-  /* Contact page form (app/contact/page.tsx). Set to your form handler URL (JSON POST).
-     While it is empty, sending opens the visitor's email app with the message filled in. */
-  var CONTACT_ENDPOINT = '';
+  /* ---------- Sending leads ----------
+     The eligibility check and enquiry form send through window.auzLead (lib/lead.ts, set up in
+     components/SiteScript.tsx). Its URL comes from NEXT_PUBLIC_LEAD_ENDPOINT at build time.
+     While that is empty, eligibility checks are NOT sent anywhere and the enquiry form opens the
+     visitor's email app with the message filled in. */
+  var lead = window.auzLead || { enabled: false };
   var CONTACT_EMAIL = 'admin@auzbright.com.au';
 
   /* ---------- Live chat ----------
@@ -20,6 +20,139 @@
      (Administration → Chat Widget → Direct Chat Link: https://tawk.to/chat/<propertyId>/<widgetId>).
      While they are empty, the Chat button opens the contact panel instead. */
   var CHAT = { tawkPropertyId: '', tawkWidgetId: '' };
+
+  /* ---------- Postcode suggestions ----------
+     Inputs with data-postcode suggest suburbs once two digits are typed ("3026 Derrimut VIC").
+     The list, public/assets/data/postcodes.json ([postcode, suburb, state] rows built from G-NAF by
+     scripts/build-postcodes.py), loads the first time a postcode field gets focus. Choosing a
+     suburb fills the postcode and stores "Derrimut VIC" in the input's data-suburb, which the forms
+     send with the lead. A postcode with only one suburb is matched without choosing. */
+  var pcFields = $$('input[data-postcode]');
+  if (pcFields.length) {
+    var pcData = null, pcLoading = null;
+    var loadPostcodes = function () {
+      if (!pcLoading) {
+        pcLoading = fetch(SITE_BASE + '/assets/data/postcodes.json')
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (d) { pcData = d; return d; })
+          .catch(function () { pcLoading = null; return null; }); // try again on the next focus
+      }
+      return pcLoading;
+    };
+    // Set the value the way typing does, so React-controlled inputs (the quick quote) update too
+    var valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    pcFields.forEach(function (input, n) {
+      var list = document.createElement('ul');
+      list.id = 'pc-list-' + n;
+      list.className = 'pc-list';
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', 'Suburbs');
+      list.hidden = true;
+      var hint = document.createElement('p');
+      hint.className = 'pc-hint';
+      hint.hidden = true;
+      input.parentNode.classList.add('pc-wrap');
+      input.insertAdjacentElement('afterend', list);
+      list.insertAdjacentElement('afterend', hint);
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-expanded', 'false');
+      input.setAttribute('aria-controls', list.id);
+      input.setAttribute('autocomplete', 'off'); // the browser's own autofill list would cover ours
+
+      var matches = [], active = -1, choosing = false;
+      var close = function () {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        active = -1;
+      };
+      var setSuburb = function (m) {
+        if (m) { input.dataset.suburb = m[1] + ' ' + m[2]; hint.textContent = m[1] + ', ' + m[2]; }
+        else { delete input.dataset.suburb; hint.textContent = ''; }
+        hint.hidden = !m;
+      };
+      var setActive = function (i) {
+        var items = list.children;
+        if (active >= 0 && items[active]) items[active].setAttribute('aria-selected', 'false');
+        active = i;
+        if (i >= 0 && items[i]) {
+          items[i].setAttribute('aria-selected', 'true');
+          input.setAttribute('aria-activedescendant', items[i].id);
+          items[i].scrollIntoView({ block: 'nearest' });
+        } else input.removeAttribute('aria-activedescendant');
+      };
+      var choose = function (m) {
+        setSuburb(m);
+        if (input.value !== m[0]) {
+          choosing = true;
+          valueSetter.call(input, m[0]);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          choosing = false;
+        }
+        close();
+      };
+      var render = function () {
+        var q = input.value.replace(/\D/g, '');
+        if (q.length < 2 || !pcData || document.activeElement !== input) { close(); return; }
+        if (q.length === 4) {
+          var all = pcData.filter(function (r) { return r[0] === q; });
+          if (all.length === 1) { setSuburb(all[0]); close(); return; }
+        }
+        matches = [];
+        for (var i = 0; i < pcData.length && matches.length < 8; i++) {
+          if (pcData[i][0].indexOf(q) === 0) matches.push(pcData[i]);
+        }
+        if (!matches.length) { close(); return; }
+        list.textContent = '';
+        matches.forEach(function (m, i) {
+          var li = document.createElement('li');
+          li.id = list.id + '-' + i;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          li.dataset.i = i;
+          var code = document.createElement('strong');
+          code.textContent = m[0];
+          li.appendChild(code);
+          li.appendChild(document.createTextNode(' ' + m[1] + ' ' + m[2]));
+          list.appendChild(li);
+        });
+        active = -1;
+        list.style.top = (input.offsetTop + input.offsetHeight + 6) + 'px';
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      };
+
+      input.addEventListener('focus', loadPostcodes);
+      input.addEventListener('input', function () {
+        if (choosing) return;
+        setSuburb(null);
+        if (pcData) render(); else loadPostcodes().then(render);
+      });
+      input.addEventListener('blur', close);
+      input.addEventListener('keydown', function (e) {
+        if (list.hidden) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          var next = active + (e.key === 'ArrowDown' ? 1 : -1);
+          setActive(next < 0 ? matches.length - 1 : next >= matches.length ? 0 : next);
+        } else if (e.key === 'Enter' && active >= 0) {
+          e.preventDefault();
+          choose(matches[active]);
+        } else if (e.key === 'Escape') {
+          e.preventDefault(); // close the list, not the quick quote dialog
+          e.stopPropagation();
+          close();
+        }
+      });
+      list.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus in the input
+      list.addEventListener('click', function (e) {
+        var li = e.target.closest('li');
+        if (li) choose(matches[Number(li.dataset.i)]);
+      });
+      if (input.form) input.form.addEventListener('reset', function () { setSuburb(null); close(); });
+    });
+  }
 
   /* ---------- Sticky glass nav: compact state once the page scrolls ---------- */
   var siteNav = $('#site-nav');
@@ -286,8 +419,17 @@
       mobile: ($('#mb') || {}).value || '',
       source: 'Homepage eligibility check'
     };
-    if (FORM_ENDPOINT) {
-      fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(function () {});
+    if (lead.enabled) {
+      lead.send({
+        source: payload.source,
+        name: payload.firstName,
+        phone: payload.mobile,
+        postcode: payload.postcode,
+        suburb: (pc && pc.dataset.suburb) || '',
+        product: payload.upgrade,
+        propertyType: payload.propertyType,
+        message: payload.selectedServices.length ? 'Services: ' + payload.selectedServices.join(', ') : ''
+      }).catch(function () {});
     }
     var dn = $('#done-name'), du = $('#done-upgrade');
     if (dn) dn.textContent = payload.firstName ? ', ' + payload.firstName : '';
@@ -296,6 +438,7 @@
   });
   on('restart', function () {
     ['#pc', '#fn', '#mb'].forEach(function (s) { var el = $(s); if (el) el.value = ''; });
+    if (pc) pc.dispatchEvent(new Event('input')); // clears the suburb shown under the postcode
     var up = $('#up'); if (up) up.value = '';
     setPcError(false); goStep(1);
   });
@@ -567,8 +710,8 @@
   });
 
   /* ---------- Contact page form ----------
-     Validates in the page, then either POSTs JSON to CONTACT_ENDPOINT (success is only
-     shown when the server answers OK) or, with no endpoint, opens an email to
+     Validates in the page, then either sends the lead with window.auzLead (success is only
+     shown when the server answers OK) or, with no lead URL set, opens an email to
      CONTACT_EMAIL with the details filled in and says so. */
   var cform = $('#contact-form');
   if (cform) {
@@ -634,6 +777,7 @@
         email: fld('ct-email').value.trim(),
         phone: fld('ct-phone').value.trim(),
         postcode: fld('ct-postcode').value.trim(),
+        suburb: fld('ct-postcode').dataset.suburb || '',
         enquiryType: fld('ct-type').value,
         upgrade: fld('ct-upgrade').value,
         message: fld('ct-message').value.trim(),
@@ -643,7 +787,7 @@
       var first = esc(data.name.split(' ')[0]);
       if (fld('ct-website').value) { showStatus('ok', 'Thanks, ' + first + '. Your message has been sent.'); cform.reset(); return; } // likely a bot
 
-      if (!CONTACT_ENDPOINT) {
+      if (!lead.enabled) {
         var lines = [
           'Name: ' + data.name,
           data.email ? 'Email: ' + data.email : '',
@@ -662,9 +806,18 @@
 
       cbtn.setAttribute('aria-busy', 'true');
       cbtn.disabled = true;
-      fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-        .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+      lead.send({
+        source: data.source,
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        postcode: data.postcode,
+        suburb: data.suburb,
+        enquiryType: data.enquiryType,
+        product: data.upgrade,
+        message: data.message
+      })
+        .then(function () {
           showStatus('ok', 'Thanks, ' + first + '. Your message has been sent and our team will be in touch.');
           cform.reset();
         })

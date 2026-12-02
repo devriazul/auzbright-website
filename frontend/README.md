@@ -169,7 +169,7 @@ Every product card has a "Get a quote" button, and so does the header of each pr
 
 - **Opening it:** any element with `data-quote="<product slug or name>"` opens the pop-up. In content data, a button whose `href` is `quote:<product slug>` does the same. The product list in the dropdown comes from `content/products/`, followed by the six upgrade types; a product that is not in the list (the Emerald R290 card) is added for that visit.
 - **Checks:** a product, a name of at least two letters and a valid Australian phone number are required; the postcode must be four digits if given. Errors clear as the field is corrected, Escape or a click outside closes it, and focus returns to the button.
-- **Sending:** set `NEXT_PUBLIC_QUOTE_ENDPOINT` at build time and each request is POSTed as JSON: `product`, `productId`, `name`, `phone`, `postcode`, `page`, `createdAt`, `source: "Quick quote"`. The thank-you message appears only when the server answers OK; otherwise the visitor sees an error with the phone number and keeps their input.
+- **Sending:** with `NEXT_PUBLIC_LEAD_ENDPOINT` set, each request is sent to Zoho (see [Sending leads to Zoho](#sending-leads-to-zoho)) with `source: "Quick quote"`. The thank-you message appears only when the server answers OK; otherwise the visitor sees an error with the phone number and keeps their input.
 - **Demo mode:** while the endpoint is empty, nothing is sent. The request is saved in the visitor's own browser (`localStorage`, key `auzbright-quote-requests`), the thank-you message still appears, and the pop-up shows a "Demo" tag.
 
 ### Chat assistant (demo)
@@ -189,7 +189,7 @@ The floating Chat button opens a guided assistant (`components/ChatAssistant.tsx
 **What is not real yet:**
 
 - **The customer lookup** (`lookupCustomer()`) checks two sample records, 0412 345 678 (Sam Taylor) and 0498 765 432 (Priya Sharma), plus anyone who finished the chat before in the same browser. Replace it with a call to the CRM or the Laravel API.
-- **Leads are not sent anywhere.** Each finished chat is saved in the visitor's own browser (`localStorage`, key `auzbright-chat-leads`) so the returning-customer path can be shown. Set `NEXT_PUBLIC_CHAT_LEAD_ENDPOINT` at build time to also POST each lead as JSON: `product`, `name`, `phone`, `postcode`, `state`, `customerType` (`new` or `existing`), `request`, `createdAt`, `source: "Chat assistant"`.
+- **Leads:** each finished chat is saved in the visitor's own browser (`localStorage`, key `auzbright-chat-leads`) so the returning-customer path can be shown. With `NEXT_PUBLIC_LEAD_ENDPOINT` set, it is also sent to Zoho with `source: "Chat assistant"`; the customer type, state and request go in the message.
 
 `main.js` still opens and closes the panel (and opens Tawk.to instead if `CHAT` IDs are set). The component stops clicks inside it from reaching `main.js`'s outside-click handler, because React can remove a clicked button before that handler runs.
 
@@ -220,12 +220,35 @@ Pages link to each other with plain `<a>` tags rather than `next/link`, so every
 
 ### Contact form
 
-The Contact Us page has its own form (`#contact-form`), configured at the top of `public/assets/js/main.js`:
+The Contact Us page has its own form (`#contact-form`), handled in `public/assets/js/main.js`:
 
-- `CONTACT_ENDPOINT`: your form handler URL. The form POSTs JSON: `name`, `email`, `phone`, `postcode`, `enquiryType`, `upgrade`, `message`, `consent`, `source: "Contact page"`. Success is shown only when the server answers with an OK status; otherwise the visitor sees an error with the phone number and email address, and their input is kept.
-- While `CONTACT_ENDPOINT` is empty, sending opens the visitor's email app with a message to `CONTACT_EMAIL` (admin@auzbright.com.au), with the details filled in, and the page says so.
+- With `NEXT_PUBLIC_LEAD_ENDPOINT` set, the form is sent to Zoho (see [Sending leads to Zoho](#sending-leads-to-zoho)) with `source: "Contact page"`. Success is shown only when the server answers with an OK status; otherwise the visitor sees an error with the phone number and email address, and their input is kept.
+- While it is empty, sending opens the visitor's email app with a message to `CONTACT_EMAIL` (admin@auzbright.com.au), with the details filled in, and the page says so.
 
 The form checks fields in the page: name, an email or phone number (or both), enquiry type, a message of at least 10 characters and the privacy consent. Email, Australian phone and 4-digit postcode formats are also checked. Errors are linked to their fields for screen readers, and focus moves to the first problem. A hidden "website" field catches simple spam bots.
+
+### Sending leads to Zoho
+
+Until our own CRM is live, every form sends its lead to one URL, set at build time in `.env.local` (copy `.env.example`; the file is ignored by git):
+
+```sh
+NEXT_PUBLIC_LEAD_ENDPOINT=https://auzbright-lead-relay.auzbright-lead-relay.workers.dev
+```
+
+That is a small Cloudflare Worker, [`../lead-relay`](../lead-relay/), which checks the lead and passes it to the Zoho CRM function "Website Lead - Contact Form" (`WebsiteLead`, also used by the WordPress contact form). The function creates the Lead. The website can't call Zoho directly: Zoho refuses API-key function calls from a browser. The relay also keeps the Zoho key out of the public JavaScript.
+
+`lib/lead.ts` builds the JSON for all four forms (eligibility check, enquiry form, quick quote, chat). The first ten keys match the WordPress Contact Form 7 webhook (`fullname`, `phonenumber`, `emailid`, `businessname`, `address`, `productenquiry`, `years_of_age`, `need_interpreter`, `auzbright_question`, `authorize`). The website doesn't ask the consent and age questions, so those four are sent empty. Product names are converted to the Zoho `Product_List` names where they match. The website-only fields (`postcode`, `enquiry_type`, `property_type`, `message`, `source`, `page`) go into the Lead's postcode and description. `main.js` reaches the same code as `window.auzLead`, set in `components/SiteScript.tsx`.
+
+When our own CRM is ready, point `NEXT_PUBLIC_LEAD_ENDPOINT` at it; the forms need no change.
+
+### Postcode suggestions
+
+The postcode fields in the eligibility check, the enquiry form and the quick quote suggest suburbs once two digits are typed ("3026 Derrimut VIC"). Arrow keys, Enter, Escape and the mouse all work, and the list is announced to screen readers (ARIA combobox). Choosing a suburb fills the postcode and shows "Derrimut, VIC" under the field; a postcode with only one suburb is matched as soon as all four digits are typed. The chosen suburb is sent with the lead as the address ("Derrimut VIC 3026"). The chat's postcode step doesn't have suggestions.
+
+- **Code:** "Postcode suggestions" in `public/assets/js/main.js`. Any `<input data-postcode>` gets it.
+- **Data:** `public/assets/data/postcodes.json`, about 15,500 `[postcode, suburb, state]` rows (412 KB, about 100 KB gzipped). It loads the first time a postcode field gets focus, so pages without a form don't download it.
+- **Source:** Geoscape G-NAF, open data under CC BY 4.0. The footer credits it ("Suburb data: G-NAF © Geoscape Australia, CC BY 4.0"); keep that line while the list is used. Its one extra rule (no compiling addresses for sending mail) doesn't apply to this list.
+- **Updating:** G-NAF is released every three months; once a year is enough. Download the latest ZIP from [data.gov.au](https://data.gov.au/data/dataset/geocoded-national-address-file-g-naf) (about 1.7 GB) and run `python3 -I scripts/build-postcodes.py path/to/g-naf.zip` (about a minute).
 
 ## Run locally
 
@@ -472,12 +495,10 @@ To serve the site from a sub-folder, build with that folder as the base path, fo
 
 [README-LAUNCH.txt](README-LAUNCH.txt) has the full checklist. These are the main open items:
 
-- [ ] Set `FORM_ENDPOINT` so enquiries reach the CRM
-- [ ] Set `CONTACT_ENDPOINT` for the Contact Us page form (until then it opens an email instead)
+- [ ] Set `NEXT_PUBLIC_LEAD_ENDPOINT` so enquiries reach Zoho (see [Sending leads to Zoho](#sending-leads-to-zoho)). Until then the contact form opens an email and the other forms send nothing
 - [ ] Decide whether `contact/` and `about/` replace the WordPress `/contact/` and `/about/` pages when this site goes live
 - [ ] Confirm the About page numbers ("5,258 projects completed" and "80% saving on lighting costs", both from the current About page) and add real team members if you want a team section
-- [ ] Quick quote pop-up is a demo: set `NEXT_PUBLIC_QUOTE_ENDPOINT` so requests reach the CRM (see [Quick quote pop-up](#quick-quote-pop-up-demo)). Until then, quote requests are not sent to anyone
-- [ ] Chat assistant is a demo: connect the customer lookup and lead endpoint, then remove the "Demo" tag (see [Chat assistant](#chat-assistant-demo)). Until then, chat leads are not sent to anyone
+- [ ] Chat assistant is a demo: connect the customer lookup, then remove the "Demo" tag (see [Chat assistant](#chat-assistant-demo)). Until then, chat leads are not sent to anyone
 - [ ] Connect live chat: create a Tawk.to account and set `CHAT.tawkPropertyId` and `CHAT.tawkWidgetId` in `public/assets/js/main.js` (until then, Chat opens the contact panel)
 - [ ] Add the ABN to the footer copyright line (the placeholder was removed)
 - [ ] Replace placeholder hero images and stock-style photos with genuine Auzbright photos

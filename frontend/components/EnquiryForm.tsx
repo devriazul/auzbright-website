@@ -36,6 +36,7 @@ export default function EnquiryForm({ topic }: { topic?: string } = {}) {
                 <label htmlFor="ct-postcode">Postcode</label>
                 <input
                   id="ct-postcode"
+                  data-postcode=""
                   name="postcode"
                   type="text"
                   inputMode="numeric"

@@ -1,0 +1,13 @@
+{
+  "name": "auzbright-lead-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js dev",
+    "deploy": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js deploy",
+    "logs": "npx -y -p node@22 -- node node_modules/wrangler/bin/wrangler.js tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

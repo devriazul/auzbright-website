@@ -35,19 +35,19 @@ MUST DO BEFORE GOING LIVE
    wrong or risky ("free" upgrades, "$9,000 rebates", text about the wrong state). The full list is in
    README.md under "Content carried over from the live site that needs review".
 
-1. CONNECT THE ENQUIRY FORM. The "Find the right upgrade" form does NOT send enquiries yet.
-   Open public/assets/js/main.js and set FORM_ENDPOINT to your CRM / form-handler URL
-   (it receives a JSON POST: propertyType, postcode, upgrade, selectedServices, firstName, mobile, source).
-   Until then, customers will see a thank-you message but nothing reaches you.
+1. CONNECT THE FORMS TO ZOHO. All four forms (the "Find the right upgrade" check, the Contact Us
+   form, the quick quote pop-up and the chat assistant) send leads to Zoho CRM once
+   NEXT_PUBLIC_LEAD_ENDPOINT is set in .env.local before building. See "Sending leads to Zoho" in
+   README.md. Until then, customers see a thank-you message but nothing reaches you.
 
 1a. CHAT ASSISTANT IS A DEMO. The Chat button now opens a guided assistant that asks for the product,
-   full name and phone number, then shows "Existing customer" or "New customer". It does NOT send
-   leads anywhere yet and does not check your real customer list (it uses two sample records).
+   full name and phone number, then shows "Existing customer" or "New customer". Its leads go to
+   Zoho with the other forms (step 1), but it does not check your real customer list (it uses two
+   sample records).
    Your developer must connect it before launch; see "Chat assistant (demo)" in README.md.
 
-1a-2. QUICK QUOTE POP-UP IS A DEMO. Each product card has a "Get a quote" button that opens a short
-   form with the product already selected. It does NOT send requests anywhere yet. Your developer
-   must connect it before launch; see "Quick quote pop-up (demo)" in README.md.
+1a-2. QUICK QUOTE POP-UP. Each product card has a "Get a quote" button that opens a short form with
+   the product already selected. It sends to Zoho once step 1 is done; until then it is a demo.
 
 1b. CONNECT LIVE CHAT. The floating Chat button (bottom right) opens a contact panel (eligibility
    check, call, email, Facebook Messenger) until live chat is connected. To connect Tawk.to (free):
@@ -57,7 +57,7 @@ MUST DO BEFORE GOING LIVE
    the loader.
 
 1c. CONTACT US PAGE. A new Contact Us page is in app/contact/page.tsx. Its form needs a form
-   handler too: set CONTACT_ENDPOINT in public/assets/js/main.js. Until then, "Send message" opens the
+   handler too: it sends to Zoho once step 1 is done. Until then, "Send message" opens the
    visitor's email app addressed to admin@auzbright.com.au. Your WordPress site already has a
    /contact/ page, so decide which one to keep when going live.
 
