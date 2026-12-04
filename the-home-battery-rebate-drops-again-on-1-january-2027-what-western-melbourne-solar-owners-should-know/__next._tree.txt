@@ -4,4 +4,4 @@
 :HL["/auzbright-website/assets/images/blog/the-home-battery-rebate-drops-again-on-1-january-2027-what-western-melbourne-solar-owners-should-know.webp","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":{"n":"slug","t":"d","k":"the-home-battery-rebate-drops-again-on-1-january-2027-what-western-melbourne-solar-owners-should-know","s":["about","blogs","claim-warranty","contact","emerald-energy","enquire-now","ev-charger","faqs","installation","landing","led-lighting","nsw","privacy-policy","products","solar-battery-solutions","thank-you","victoria","water-filter"]},"h":65600,"c":"$Q2"}]]
-0:{"b":"kTD-Bnm4P37l8lTzayPTg","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"WaMfSYItV_WCYV55oZhnX","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
