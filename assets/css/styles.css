@@ -882,6 +882,10 @@ html{scroll-padding-top:72px}
 .post-card-body .ct-go{margin-top:auto;padding-top:6px;font-size:15px}
 .post-card.is-lead{grid-column:1 / -1;flex-direction:row}
 .post-card.is-lead .photo{flex:1.1;aspect-ratio:auto;min-height:340px}
+/* The cover images carry text, so the lead photo is never cropped: it is shown whole over a blurred copy of itself */
+.post-card.is-lead .photo{position:relative;background:#0E193F}
+.post-card.is-lead .photo::before{content:"";position:absolute;inset:-24px;background:var(--bg) center/cover;filter:blur(18px) brightness(.85)}
+.post-card.is-lead .photo img{position:relative;object-fit:contain}
 .post-card.is-lead .post-card-body{flex:1;justify-content:center;gap:14px;padding:40px}
 .post-card.is-lead strong{font-size:clamp(24px,2.6cqi,34px);line-height:1.15;letter-spacing:-.02em}
 .post-card.is-lead .why-d{font-size:16px}
