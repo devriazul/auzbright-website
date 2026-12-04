@@ -1,7 +1,7 @@
 :HL["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap","style"]
 :HL["/auzbright-website/assets/css/styles.css","style"]
 :HL["/auzbright-website/assets/images/auzbright-logo-reversed.png","image"]
-:HL["/auzbright-website/assets/images/blog/nsw-home-energy-saver-loan-how-to-upgrade-your-home-at-0-interest.webp","image",{"fetchPriority":"high"}]
+:HL["/auzbright-website/assets/images/blog/the-home-battery-rebate-drops-again-on-1-january-2027-what-western-melbourne-solar-owners-should-know.webp","image",{"fetchPriority":"high"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"blogs","h":64,"c":"$Q2"}]]
-0:{"b":"xsZqdldSG7-DH0__Clicd","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"renJ6F5_9pKeJiu56q2yL","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

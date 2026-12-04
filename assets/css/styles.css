@@ -1114,3 +1114,4 @@ html{scroll-padding-top:72px}
 .pc-list li:hover,.pc-list li[aria-selected="true"]{background:#EEF3E6}
 .pc-hint{margin:0;font:500 13px/1.4 'Inter',sans-serif;opacity:.8}
 .fld .pc-hint{margin-top:8px}
+.pc-list.pc-up{max-height:240px;box-shadow:0 -18px 40px -12px rgba(9,16,41,.3)}

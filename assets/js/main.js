@@ -26,133 +26,166 @@
      The list, public/assets/data/postcodes.json ([postcode, suburb, state] rows built from G-NAF by
      scripts/build-postcodes.py), loads the first time a postcode field gets focus. Choosing a
      suburb fills the postcode and stores "Derrimut VIC" in the input's data-suburb, which the forms
-     send with the lead. A postcode with only one suburb is matched without choosing. */
-  var pcFields = $$('input[data-postcode]');
-  if (pcFields.length) {
-    var pcData = null, pcLoading = null;
-    var loadPostcodes = function () {
-      if (!pcLoading) {
-        pcLoading = fetch(SITE_BASE + '/assets/data/postcodes.json')
-          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-          .then(function (d) { pcData = d; return d; })
-          .catch(function () { pcLoading = null; return null; }); // try again on the next focus
-      }
-      return pcLoading;
-    };
-    // Set the value the way typing does, so React-controlled inputs (the quick quote) update too
-    var valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-    pcFields.forEach(function (input, n) {
-      var list = document.createElement('ul');
-      list.id = 'pc-list-' + n;
-      list.className = 'pc-list';
-      list.setAttribute('role', 'listbox');
-      list.setAttribute('aria-label', 'Suburbs');
+     send with the lead. A postcode with only one suburb is matched without choosing.
+     React components that show a postcode box only some of the time (the chat) call
+     window.auzPostcode.attach(input, { up, hint, onChoose }) and the returned function to detach. */
+  var pcData = null, pcLoading = null;
+  var loadPostcodes = function () {
+    if (!pcLoading) {
+      pcLoading = fetch(SITE_BASE + '/assets/data/postcodes.json')
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) { pcData = d; return d; })
+        .catch(function () { pcLoading = null; return null; }); // try again on the next focus
+    }
+    return pcLoading;
+  };
+  // Set the value the way typing does, so React-controlled inputs (quick quote, chat) update too
+  var valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  var pcCount = 0;
+  /* opts.up: open the list above the input. opts.hint (default true): show "Derrimut, VIC" under it.
+     opts.onChoose(row): called after a suburb is picked from the list. */
+  function attachPostcode(input, opts) {
+    opts = opts || {};
+    var list = document.createElement('ul');
+    list.id = 'pc-list-' + pcCount++;
+    list.className = 'pc-list' + (opts.up ? ' pc-up' : '');
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Suburbs');
+    list.hidden = true;
+    var hint = document.createElement('p');
+    hint.className = 'pc-hint';
+    hint.hidden = true;
+    var wrap = input.parentNode;
+    var hadWrap = wrap.classList.contains('pc-wrap');
+    var oldAuto = input.getAttribute('autocomplete');
+    wrap.classList.add('pc-wrap');
+    input.insertAdjacentElement('afterend', list);
+    if (opts.hint !== false) list.insertAdjacentElement('afterend', hint);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('autocomplete', 'off'); // the browser's own autofill list would cover ours
+
+    var matches = [], active = -1, choosing = false;
+    var close = function () {
       list.hidden = true;
-      var hint = document.createElement('p');
-      hint.className = 'pc-hint';
-      hint.hidden = true;
-      input.parentNode.classList.add('pc-wrap');
-      input.insertAdjacentElement('afterend', list);
-      list.insertAdjacentElement('afterend', hint);
-      input.setAttribute('role', 'combobox');
-      input.setAttribute('aria-autocomplete', 'list');
       input.setAttribute('aria-expanded', 'false');
-      input.setAttribute('aria-controls', list.id);
-      input.setAttribute('autocomplete', 'off'); // the browser's own autofill list would cover ours
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+    };
+    var setSuburb = function (m) {
+      if (m) { input.dataset.suburb = m[1] + ' ' + m[2]; hint.textContent = m[1] + ', ' + m[2]; }
+      else { delete input.dataset.suburb; hint.textContent = ''; }
+      hint.hidden = !m;
+    };
+    var setActive = function (i) {
+      var items = list.children;
+      if (active >= 0 && items[active]) items[active].setAttribute('aria-selected', 'false');
+      active = i;
+      if (i >= 0 && items[i]) {
+        items[i].setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', items[i].id);
+        items[i].scrollIntoView({ block: 'nearest' });
+      } else input.removeAttribute('aria-activedescendant');
+    };
+    var choose = function (m) {
+      setSuburb(m);
+      if (input.value !== m[0]) {
+        choosing = true;
+        valueSetter.call(input, m[0]);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        choosing = false;
+      }
+      close();
+      if (opts.onChoose) opts.onChoose(m);
+    };
+    var render = function () {
+      var q = input.value.replace(/\D/g, '');
+      if (q.length < 2 || !pcData || document.activeElement !== input) { close(); return; }
+      if (q.length === 4) {
+        var all = pcData.filter(function (r) { return r[0] === q; });
+        if (all.length === 1) { setSuburb(all[0]); close(); return; }
+      }
+      matches = [];
+      for (var i = 0; i < pcData.length && matches.length < 8; i++) {
+        if (pcData[i][0].indexOf(q) === 0) matches.push(pcData[i]);
+      }
+      if (!matches.length) { close(); return; }
+      list.textContent = '';
+      matches.forEach(function (m, i) {
+        var li = document.createElement('li');
+        li.id = list.id + '-' + i;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.dataset.i = i;
+        var code = document.createElement('strong');
+        code.textContent = m[0];
+        li.appendChild(code);
+        li.appendChild(document.createTextNode(' ' + m[1] + ' ' + m[2]));
+        list.appendChild(li);
+      });
+      active = -1;
+      if (opts.up) {
+        list.style.top = 'auto';
+        list.style.bottom = (wrap.offsetHeight - input.offsetTop + 6) + 'px';
+      } else list.style.top = (input.offsetTop + input.offsetHeight + 6) + 'px';
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
 
-      var matches = [], active = -1, choosing = false;
-      var close = function () {
-        list.hidden = true;
-        input.setAttribute('aria-expanded', 'false');
-        input.removeAttribute('aria-activedescendant');
-        active = -1;
-      };
-      var setSuburb = function (m) {
-        if (m) { input.dataset.suburb = m[1] + ' ' + m[2]; hint.textContent = m[1] + ', ' + m[2]; }
-        else { delete input.dataset.suburb; hint.textContent = ''; }
-        hint.hidden = !m;
-      };
-      var setActive = function (i) {
-        var items = list.children;
-        if (active >= 0 && items[active]) items[active].setAttribute('aria-selected', 'false');
-        active = i;
-        if (i >= 0 && items[i]) {
-          items[i].setAttribute('aria-selected', 'true');
-          input.setAttribute('aria-activedescendant', items[i].id);
-          items[i].scrollIntoView({ block: 'nearest' });
-        } else input.removeAttribute('aria-activedescendant');
-      };
-      var choose = function (m) {
-        setSuburb(m);
-        if (input.value !== m[0]) {
-          choosing = true;
-          valueSetter.call(input, m[0]);
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          choosing = false;
-        }
+    var onInput = function () {
+      if (choosing) return;
+      setSuburb(null);
+      if (pcData) render(); else loadPostcodes().then(render);
+    };
+    var onKey = function (e) {
+      if (list.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        var next = active + (e.key === 'ArrowDown' ? 1 : -1);
+        setActive(next < 0 ? matches.length - 1 : next >= matches.length ? 0 : next);
+      } else if (e.key === 'Enter' && active >= 0) {
+        e.preventDefault();
+        choose(matches[active]);
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); // close the list, not the dialog or chat panel around it
+        e.stopPropagation();
         close();
-      };
-      var render = function () {
-        var q = input.value.replace(/\D/g, '');
-        if (q.length < 2 || !pcData || document.activeElement !== input) { close(); return; }
-        if (q.length === 4) {
-          var all = pcData.filter(function (r) { return r[0] === q; });
-          if (all.length === 1) { setSuburb(all[0]); close(); return; }
-        }
-        matches = [];
-        for (var i = 0; i < pcData.length && matches.length < 8; i++) {
-          if (pcData[i][0].indexOf(q) === 0) matches.push(pcData[i]);
-        }
-        if (!matches.length) { close(); return; }
-        list.textContent = '';
-        matches.forEach(function (m, i) {
-          var li = document.createElement('li');
-          li.id = list.id + '-' + i;
-          li.setAttribute('role', 'option');
-          li.setAttribute('aria-selected', 'false');
-          li.dataset.i = i;
-          var code = document.createElement('strong');
-          code.textContent = m[0];
-          li.appendChild(code);
-          li.appendChild(document.createTextNode(' ' + m[1] + ' ' + m[2]));
-          list.appendChild(li);
-        });
-        active = -1;
-        list.style.top = (input.offsetTop + input.offsetHeight + 6) + 'px';
-        list.hidden = false;
-        input.setAttribute('aria-expanded', 'true');
-      };
+      }
+    };
+    var onListDown = function (e) { e.preventDefault(); }; // keep focus in the input
+    var onListClick = function (e) {
+      var li = e.target.closest('li');
+      if (li) choose(matches[Number(li.dataset.i)]);
+    };
+    var onReset = function () { setSuburb(null); close(); };
+    var form = input.form;
+    input.addEventListener('focus', loadPostcodes);
+    input.addEventListener('input', onInput);
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', onKey);
+    list.addEventListener('mousedown', onListDown);
+    list.addEventListener('click', onListClick);
+    if (form) form.addEventListener('reset', onReset);
+    if (document.activeElement === input) loadPostcodes();
 
-      input.addEventListener('focus', loadPostcodes);
-      input.addEventListener('input', function () {
-        if (choosing) return;
-        setSuburb(null);
-        if (pcData) render(); else loadPostcodes().then(render);
-      });
-      input.addEventListener('blur', close);
-      input.addEventListener('keydown', function (e) {
-        if (list.hidden) return;
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          var next = active + (e.key === 'ArrowDown' ? 1 : -1);
-          setActive(next < 0 ? matches.length - 1 : next >= matches.length ? 0 : next);
-        } else if (e.key === 'Enter' && active >= 0) {
-          e.preventDefault();
-          choose(matches[active]);
-        } else if (e.key === 'Escape') {
-          e.preventDefault(); // close the list, not the quick quote dialog
-          e.stopPropagation();
-          close();
-        }
-      });
-      list.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus in the input
-      list.addEventListener('click', function (e) {
-        var li = e.target.closest('li');
-        if (li) choose(matches[Number(li.dataset.i)]);
-      });
-      if (input.form) input.form.addEventListener('reset', function () { setSuburb(null); close(); });
-    });
+    return function detach() {
+      input.removeEventListener('focus', loadPostcodes);
+      input.removeEventListener('input', onInput);
+      input.removeEventListener('blur', close);
+      input.removeEventListener('keydown', onKey);
+      if (form) form.removeEventListener('reset', onReset);
+      list.remove();
+      hint.remove();
+      if (!hadWrap) wrap.classList.remove('pc-wrap');
+      ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant'].forEach(function (a) { input.removeAttribute(a); });
+      if (oldAuto === null) input.removeAttribute('autocomplete'); else input.setAttribute('autocomplete', oldAuto);
+      delete input.dataset.suburb;
+    };
   }
+  window.auzPostcode = { attach: attachPostcode };
+  $$('input[data-postcode]').forEach(function (input) { attachPostcode(input); });
 
   /* ---------- Sticky glass nav: compact state once the page scrolls ---------- */
   var siteNav = $('#site-nav');
@@ -782,7 +815,10 @@
         upgrade: fld('ct-upgrade').value,
         message: fld('ct-message').value.trim(),
         consent: true,
-        source: 'Contact page'
+        // The same form is on several pages; say which one in Zoho
+        source: /\/claim-warranty\/$/.test(location.pathname) ? 'Warranty claim page'
+          : /\/enquire-now\/$/.test(location.pathname) ? 'Enquire now page'
+          : /\/contact\/$/.test(location.pathname) ? 'Contact page' : 'Enquiry form'
       };
       var first = esc(data.name.split(' ')[0]);
       if (fld('ct-website').value) { showStatus('ok', 'Thanks, ' + first + '. Your message has been sent.'); cform.reset(); return; } // likely a bot
